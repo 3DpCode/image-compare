@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelvaroq test.40 vs vodka 0.7.0</title>
+<style>
+  :root { --bg:#111; --fg:#eee; --muted:#888; --accent:#4af; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.4 system-ui,sans-serif; }
+  header { padding:20px; text-align:center; }
+  header h1 { margin:0; font-size:20px; font-weight:600; }
+  header h1 span { color:var(--muted); font-weight:400; }
+  main { max-width:1400px; margin:0 auto; padding:0 20px 40px; display:grid; gap:32px; }
+  figure { margin:0; }
+  figcaption { color:var(--muted); font-size:13px; margin-bottom:6px; font-family:monospace; }
+  .cmp { position:relative; overflow:hidden; user-select:none; cursor:ew-resize; background:#000; touch-action:pan-y; }
+  .cmp img { display:block; width:100%; height:auto; pointer-events:none; }
+  .cmp .r { position:absolute; inset:0; }
+  .cmp .r img { width:100%; height:100%; object-fit:cover; }
+  .cmp .l { position:absolute; inset:0; clip-path:inset(0 50% 0 0); }
+  .cmp .l img { width:100%; height:100%; object-fit:cover; }
+  .cmp .base { visibility:hidden; }
+  .cmp .bar { position:absolute; top:0; bottom:0; left:50%; width:2px; margin-left:-1px; background:#fff; box-shadow:0 0 4px #000; }
+  .cmp .bar::after { content:"◀ ▶"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    background:#fff; color:#000; font-size:11px; padding:6px 8px; border-radius:20px; white-space:nowrap; }
+  .tag { position:absolute; top:10px; padding:4px 10px; background:rgba(0,0,0,.65); border-radius:4px; font-size:13px; pointer-events:none; }
+  .tag.lt { left:10px; } .tag.rt { right:10px; }
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1></header>
+<main id="list"></main>
+
+<script>
+// ---- config ----
+const LEFT_LABEL  = "Kelvaroq test.40";
+const RIGHT_LABEL = "vodka 0.7.0";
+const LEFT_DIR    = "left/";
+const RIGHT_DIR   = "right/";
+const IMAGES = [
+  "01.png",
+  "02.png",
+  "03.png",
+  "04.png",
+  "05.png",
+  "06.png",
+];
+// ----------------
+
+document.title = `${LEFT_LABEL} vs ${RIGHT_LABEL}`;
+document.getElementById("title").innerHTML = `${LEFT_LABEL} <span>vs</span> ${RIGHT_LABEL}`;
+const list = document.getElementById("list");
+
+for (const name of IMAGES) {
+  const fig = document.createElement("figure");
+  fig.innerHTML = `
+    <figcaption>${name}</figcaption>
+    <div class="cmp">
+      <img class="base" src="${RIGHT_DIR}${name}" alt="">
+      <div class="r"><img src="${RIGHT_DIR}${name}" alt="${RIGHT_LABEL} ${name}"></div>
+      <div class="l"><img src="${LEFT_DIR}${name}" alt="${LEFT_LABEL} ${name}"></div>
+      <div class="bar"></div>
+      <div class="tag lt">${LEFT_LABEL}</div>
+      <div class="tag rt">${RIGHT_LABEL}</div>
+    </div>`;
+  list.appendChild(fig);
+
+  const box = fig.querySelector(".cmp"), l = fig.querySelector(".l"), bar = fig.querySelector(".bar");
+  const set = x => {
+    const r = box.getBoundingClientRect();
+    const p = Math.min(100, Math.max(0, (x - r.left) / r.width * 100));
+    l.style.clipPath = `inset(0 ${100 - p}% 0 0)`;
+    bar.style.left = p + "%";
+  };
+  let drag = false;
+  box.addEventListener("pointerdown", e => { drag = true; box.setPointerCapture(e.pointerId); set(e.clientX); });
+  box.addEventListener("pointermove", e => { if (drag || e.pointerType === "mouse") set(e.clientX); });
+  box.addEventListener("pointerup",   () => drag = false);
+}
+</script>
+</body>
+</html>
