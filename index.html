@@ -17,9 +17,14 @@
   .cmp { position:relative; overflow:hidden; user-select:none; cursor:ew-resize; background:#000; touch-action:pan-y; }
   .cmp img { display:block; width:100%; height:auto; pointer-events:none; }
   .cmp .r { position:absolute; inset:0; }
-  .cmp .r img { width:100%; height:100%; object-fit:cover; }
+  .cmp .r img { width:100%; height:100%; object-fit:contain; }
   .cmp .l { position:absolute; inset:0; clip-path:inset(0 50% 0 0); }
-  .cmp .l img { width:100%; height:100%; object-fit:cover; }
+  .cmp .l img { width:100%; height:100%; object-fit:contain; }
+  .cmp:fullscreen { width:100vw; height:100vh; }
+  .cmp:fullscreen .base { display:none; }
+  .fs { position:absolute; bottom:10px; right:10px; padding:6px 10px; background:rgba(0,0,0,.65); color:#fff;
+    border:1px solid rgba(255,255,255,.3); border-radius:4px; font-size:13px; cursor:pointer; }
+  .fs:hover { background:rgba(0,0,0,.85); }
   .cmp .base { visibility:hidden; }
   .cmp .bar { position:absolute; top:0; bottom:0; left:50%; width:2px; margin-left:-1px; background:#fff; box-shadow:0 0 4px #000; }
   .cmp .bar::after { content:"◀ ▶"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
@@ -63,6 +68,7 @@ for (const name of IMAGES) {
       <div class="bar"></div>
       <div class="tag lt">${LEFT_LABEL}</div>
       <div class="tag rt">${RIGHT_LABEL}</div>
+      <button class="fs" title="Fullscreen (double-click)">⛶ Fullscreen</button>
     </div>`;
   list.appendChild(fig);
 
@@ -75,8 +81,16 @@ for (const name of IMAGES) {
   };
   let drag = false;
   box.addEventListener("pointerdown", e => { drag = true; box.setPointerCapture(e.pointerId); set(e.clientX); });
-  box.addEventListener("pointermove", e => { if (drag || e.pointerType === "mouse") set(e.clientX); });
+  box.addEventListener("pointermove", e => { if (drag) set(e.clientX); });
   box.addEventListener("pointerup",   () => drag = false);
+  box.addEventListener("pointercancel", () => drag = false);
+
+  const fs = fig.querySelector(".fs");
+  const toggleFs = () => document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen();
+  fs.addEventListener("pointerdown", e => e.stopPropagation());
+  fs.addEventListener("click", toggleFs);
+  box.addEventListener("dblclick", toggleFs);
+  document.addEventListener("fullscreenchange", () => fs.textContent = document.fullscreenElement === box ? "✕ Exit" : "⛶ Fullscreen");
 }
 </script>
 </body>
